@@ -1735,3 +1735,12 @@ html, html *:not(input, textarea, [contenteditable]) { cursor: url("data:image/s
 /* closed hackathon rows sit on the bent letters: keep their titles readable */
 [data-moment="pinned-chapters"].is-live .mo-pc__step.glass:not(.is-on) h3 { color: color-mix(in oklab, var(--ink) 72%, transparent); }
 @media (max-width: 639px) { .band__now { display: none; } }
+
+/* hero blueprint: a drawn elevation, faint, behind the card; the lines draw in once */
+.blueprint { position: absolute; z-index: 0; right: max(2vw, calc(50vw - 760px)); top: 110px; width: min(52vw, 700px); color: var(--ink); opacity: .22; pointer-events: none; }
+.blueprint path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: bp-draw 2.8s cubic-bezier(.45, .05, .25, 1) .3s forwards; }
+.blueprint path:nth-child(n+3) { animation-delay: .9s; }
+.blueprint__dim { opacity: .6; }
+@keyframes bp-draw { to { stroke-dashoffset: 0; } }
+@media (max-width: 1023px) { .blueprint { opacity: .12; right: -10vw; width: 90vw; } }
+@media (prefers-reduced-motion: reduce) { .blueprint path { animation: none; stroke-dashoffset: 0; } }
