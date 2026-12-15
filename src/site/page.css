@@ -1724,7 +1724,7 @@ body { background: linear-gradient(90deg, var(--raster-v) 1px, transparent 1px) 
 .hello__skip:hover { color: #fff; }
 
 /* hero without the terminal or the portrait: the statement sits left, under the name */
-.hero__text { grid-column: 1 / span 7 !important; }
+.hero__text { grid-column: 1 / span 5 !important; }
 
 /* the cursor: a dark rounded arrow with a thick white rim and a soft shadow, legible in both themes; text fields keep their caret */
 html, html *:not(input, textarea, [contenteditable]) { cursor: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2732%27%20height=%2732%27%20viewBox=%270%200%2032%2032%27%3E%3Cfilter%20id=%27s%27%20x=%27-30%25%27%20y=%27-30%25%27%20width=%27160%25%27%20height=%27160%25%27%3E%3CfeDropShadow%20dx=%270%27%20dy=%271.5%27%20stdDeviation=%271.5%27%20flood-opacity=%27.35%27/%3E%3C/filter%3E%3Cpath%20filter=%27url%28%23s%29%27%20d=%27M6%205.5%2026.5%2013.2%2016.4%2016.4%2013.2%2026.5Z%27%20fill=%27%23000%27%20stroke=%27%23fff%27%20stroke-width=%272.6%27%20stroke-linejoin=%27round%27/%3E%3C/svg%3E") 6 6, auto !important; }
@@ -1736,11 +1736,12 @@ html, html *:not(input, textarea, [contenteditable]) { cursor: url("data:image/s
 [data-moment="pinned-chapters"].is-live .mo-pc__step.glass:not(.is-on) h3 { color: color-mix(in oklab, var(--ink) 72%, transparent); }
 @media (max-width: 639px) { .band__now { display: none; } }
 
-/* hero blueprint: a drawn elevation, faint, behind the card; the lines draw in once */
-.blueprint { position: absolute; z-index: 0; right: max(2vw, calc(50vw - 760px)); top: 110px; width: min(52vw, 700px); color: var(--ink); opacity: .22; pointer-events: none; }
-.blueprint path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: bp-draw 2.8s cubic-bezier(.45, .05, .25, 1) .3s forwards; }
-.blueprint path:nth-child(n+3) { animation-delay: .9s; }
-.blueprint__dim { opacity: .6; }
+/* hero blueprint: a system diagram (gateway, services, agents, queue, stores), faint, behind the card; the lines draw in once, data dots travel along the wires */
+.blueprint { position: absolute; z-index: 0; right: max(1vw, calc(50vw - 780px)); top: 110px; width: min(52vw, 740px); color: var(--ink); opacity: .34; pointer-events: none; }
+.blueprint .ln { stroke-dasharray: 1; stroke-dashoffset: 1; animation: bp-draw 2.4s cubic-bezier(.45, .05, .25, 1) .3s forwards; }
+.blueprint .c { animation-delay: 1.2s; opacity: .7; }
+.blueprint text { fill: currentColor; stroke: none; font: 500 11px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .04em; opacity: 0; animation: bp-fade 1s ease 1.4s forwards; }
 @keyframes bp-draw { to { stroke-dashoffset: 0; } }
-@media (max-width: 1023px) { .blueprint { opacity: .12; right: -10vw; width: 90vw; } }
-@media (prefers-reduced-motion: reduce) { .blueprint path { animation: none; stroke-dashoffset: 0; } }
+@keyframes bp-fade { to { opacity: 1; } }
+@media (max-width: 1023px) { .blueprint { opacity: .16; right: -12vw; width: 100vw; } }
+@media (prefers-reduced-motion: reduce) { .blueprint .ln { animation: none; stroke-dashoffset: 0; } .blueprint text { animation: none; opacity: 1; } .blueprint circle { display: none; } }
