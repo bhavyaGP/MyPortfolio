@@ -1,7 +1,6 @@
 // Scroll choreography: the section rail, the window turning night/dawn per chapter, words sharpening into ink,
 // the ledger counting up, the work window, the tool wheel and the ASCII portrait. One rAF-throttled scroll loop drives it all.
 import Lenis from 'lenis'
-import portrait from '../assets/projects/bhavya2.jpg'
 
 const still = matchMedia('(prefers-reduced-motion: reduce)')
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -21,7 +20,6 @@ export default function scroll({ setFlip }) {
   counts()
   showcase(jobs)
   drum(jobs)
-  ascii()
   wires()
   let queued = false
   const tick = () => { queued = false; const vh = innerHeight; jobs.forEach((j) => j(vh)) }
@@ -109,48 +107,6 @@ function drum(jobs) {
       el.classList.toggle('is-front', far < 0.5)
     })
   })
-}
-
-// The portrait behind the hero: the photo drawn in characters, in the same grey as the anchor words, redrawn with the theme.
-// ponytail: it lives in the hero only; fixed behind the whole page it made every glass pane resample it each frame (~1s per theme flip)
-function ascii() {
-  const c = document.createElement('canvas'); c.className = 'ascii'; c.setAttribute('aria-hidden', 'true')
-  const hero = document.querySelector('.hero')
-  if (!hero) return
-  hero.prepend(c)
-  const img = new Image(); img.src = portrait
-  const RAMP = ' .:-=+*#%@'
-  const cols = 76, rows = 52
-  let lum, fall
-  const sample = () => {   // luminance per cell, stretched to full range; a falloff round the face lets the leaves behind it fade
-    const o = document.createElement('canvas'); o.width = cols; o.height = rows
-    const x = o.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, cols, rows)
-    const d = x.getImageData(0, 0, cols, rows).data
-    lum = []; fall = []
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-      const k = (j * cols + i) * 4
-      lum.push(d[k] * 0.3 + d[k + 1] * 0.59 + d[k + 2] * 0.11)
-      fall.push(clamp(1.35 - Math.hypot((i / cols - 0.5) / 0.34, (j / rows - 0.5) / 0.6)))
-    }
-    const lo = Math.min(...lum), hi = Math.max(...lum)
-    lum = lum.map((v) => (v - lo) / (hi - lo))
-  }
-  const draw = () => {
-    if (!lum) sample()
-    const dpr = devicePixelRatio || 1, dark = document.documentElement.dataset.theme === 'dark'
-    const ch = Math.min(innerHeight, innerWidth * 0.66) / rows, cw = ch * 0.6
-    c.width = cols * cw * dpr; c.height = rows * ch * dpr; c.style.width = cols * cw + 'px'; c.style.height = rows * ch + 'px'
-    const x = c.getContext('2d'); x.scale(dpr, dpr)
-    x.font = `500 ${ch * 0.92}px "Geist Mono", monospace`; x.textBaseline = 'top'
-    x.fillStyle = getComputedStyle(c).color   // .ascii sets it from the theme's ink and window
-    // at night light parts of the photo get the dense characters; at dawn the dark parts do, so the face reads the same way round
-    lum.forEach((l, n) => { const g = RAMP[Math.round((dark ? l : 1 - l) * fall[n] * (RAMP.length - 1))]; if (g !== ' ') x.fillText(g, (n % cols) * cw, Math.floor(n / cols) * ch) })
-  }
-  img.onload = () => {
-    draw()
-    addEventListener('resize', draw)
-    new MutationObserver(() => setTimeout(draw, 30)).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-  }
 }
 
 // The QuickLearnAI architecture: curved wires between the boxes, redrawn whenever the map changes size.

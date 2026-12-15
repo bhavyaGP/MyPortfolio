@@ -1635,11 +1635,11 @@ body { background: linear-gradient(90deg, var(--raster-v) 1px, transparent 1px) 
 .section-head p { max-width: 60ch; font-size: 18px; color: var(--muted); }
 
 /* hero: the name is the window's lettering; the terminal and the statement are two drops over its second line */
-.hero.hero--split { position: relative; min-height: 100svh; padding: 0 0 var(--s-8); border: 0; overflow-x: clip; }
+.hero.hero--split { position: relative; min-height: 100svh; padding: 0 0 var(--s-8); border: 0; overflow-x: clip; background: var(--win); }
 .hero__name { position: absolute; z-index: 0; top: 92px; left: -0.035em; margin: 0; pointer-events: none; white-space: nowrap;
   font: 700 clamp(104px, 26vw, 400px)/.8 var(--font-display); letter-spacing: -0.045em; color: var(--word-hero); }
 .hero .wrap { position: relative; z-index: 1; }
-.hero__grid { margin-top: clamp(240px, 21.5vw, 320px); align-items: start; }
+.hero__grid { margin-top: 140px; align-items: start; }
 .hero__media { grid-column: 1 / span 7 !important; grid-row: 1; }
 .hero__text { grid-column: 8 / -1 !important; grid-row: 1; align-self: start; margin-top: var(--s-6); padding: var(--s-6); }
 .hero__id { margin: 0 0 var(--s-4); font-size: 16px; color: var(--muted); }
@@ -1709,17 +1709,22 @@ body { background: linear-gradient(90deg, var(--raster-v) 1px, transparent 1px) 
 .hero__text .band { margin: var(--s-5) 0 0; padding: var(--s-3) 0 0; border-bottom: 0; border-top: 1px solid var(--glass-edge); }
 .closing__cta .band { margin: var(--s-3) 0 0; border: 0; padding: 0; }
 
-/* the greeting: four words, each a heavy drop of liquid glass over the page (mount.jsx masks it, bends what is behind, draws the rim) */
+/* the greeting: each word written out as handwriting on black (greeting.js draws the strokes) */
 .hello { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; cursor: inherit; transition: opacity 450ms cubic-bezier(.22, 1, .36, 1);
-  background: linear-gradient(90deg, rgb(255 255 255 / .05) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(rgb(255 255 255 / .025) 1px, transparent 1px) 0 0 / 32px 32px, #000; color: #fff; }
+  background: radial-gradient(ellipse at center, #1a1a1a, #070707 75%); color: #fff; }
 .hello.is-out { opacity: 0; pointer-events: none; }
-.hello__word, .hello__rim { position: absolute; left: 50%; top: 50%; translate: -50% -50%; opacity: 0; scale: .9; pointer-events: none;
-  transition: opacity 240ms cubic-bezier(.4, 0, 1, 1), scale 240ms cubic-bezier(.4, 0, 1, 1); }
-.hello__word { background: linear-gradient(180deg, rgb(255 255 255 / .36), rgb(255 255 255 / .08) 52%, rgb(255 255 255 / .2)); -webkit-backdrop-filter: blur(10px) brightness(2.6); backdrop-filter: blur(10px) brightness(2.6); -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
-.hello__rim { filter: drop-shadow(0 18px 30px rgb(0 0 0 / .35)); }
-.hello.is-in :is(.hello__word, .hello__rim) { opacity: 1; scale: 1; transition: opacity calc(var(--hello-in, 1200ms) * .45) cubic-bezier(.22, 1, .36, 1), scale var(--hello-in, 1200ms) cubic-bezier(.16, 1, .3, 1); }
-.hello__skip { position: absolute; right: var(--s-6); bottom: var(--s-6); min-height: 44px; padding: 0 var(--s-5); border: 1px solid rgb(255 255 255 / .24); border-radius: 999px; background: none; color: #a3a3a3; font: 500 15px/1 var(--font-text); }
+.hello__stage { display: grid; justify-items: center; gap: var(--s-5); }
+.hello__stage svg { height: clamp(88px, 18vw, 170px); width: auto; max-width: 88vw; overflow: visible; }
+.hello__lang { font: 500 12px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; color: #8f8f8f; }
+.hello__dots { position: absolute; left: 50%; bottom: var(--s-6); translate: -50% 0; display: flex; gap: 6px; }
+.hello__dots i { width: 6px; height: 6px; border-radius: 3px; background: #4a4a4a; transition: width 300ms, background 300ms; }
+.hello__dots i.on { width: 28px; background: #fff; }
+.hello__skip { position: absolute; right: var(--s-6); top: var(--s-6); min-height: 36px; padding: 0 var(--s-4); display: flex; align-items: center; gap: 8px; border: 0; background: none; color: #a3a3a3; font: 500 14px/1 var(--font-text); }
+.hello__skip kbd { padding: 3px 6px; border-radius: 5px; background: rgb(255 255 255 / .12); font: 500 11px/1 "Geist Mono", ui-monospace, monospace; }
 .hello__skip:hover { color: #fff; }
+
+/* hero without the terminal or the portrait: the statement sits left, under the name */
+.hero__text { grid-column: 1 / span 7 !important; }
 
 /* the cursor: a dark rounded arrow with a thick white rim and a soft shadow, legible in both themes; text fields keep their caret */
 html, html *:not(input, textarea, [contenteditable]) { cursor: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2732%27%20height=%2732%27%20viewBox=%270%200%2032%2032%27%3E%3Cfilter%20id=%27s%27%20x=%27-30%25%27%20y=%27-30%25%27%20width=%27160%25%27%20height=%27160%25%27%3E%3CfeDropShadow%20dx=%270%27%20dy=%271.5%27%20stdDeviation=%271.5%27%20flood-opacity=%27.35%27/%3E%3C/filter%3E%3Cpath%20filter=%27url%28%23s%29%27%20d=%27M6%205.5%2026.5%2013.2%2016.4%2016.4%2013.2%2026.5Z%27%20fill=%27%23000%27%20stroke=%27%23fff%27%20stroke-width=%272.6%27%20stroke-linejoin=%27round%27/%3E%3C/svg%3E") 6 6, auto !important; }

@@ -26,11 +26,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
 
-/* the ASCII portrait: behind the hero, right of centre, in the anchor-word grey; the hero's glass panes bend it like the lettering */
-.ascii { position: absolute; z-index: 0; right: max(-6vw, calc(50vw - 780px)); bottom: 0; pointer-events: none; color: color-mix(in oklab, var(--ink) 26%, var(--win)); }
-html .ascii.ascii { transition: none !important; }   /* its colour is read once per redraw, so it must not be mid-fade */
 main, .footer { position: relative; z-index: 1; }
-@media (max-width: 1023px) { .ascii { opacity: .55; right: -18vw; } }
 
 /* words sharpen into ink as they cross the screen: --p from scroll.js, --i and --n per word */
 [data-fill].is-split .w { display: inline-block; --k: clamp(0, calc(var(--p, 0) * (var(--n) + 2) - var(--i)), 1);
