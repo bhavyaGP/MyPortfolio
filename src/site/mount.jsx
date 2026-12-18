@@ -5,6 +5,7 @@ import pageCss from './page.css?raw'
 import chaptersCss from './chapters.css?raw'
 import scroll from './scroll.js'
 import greeting from './greeting.js'
+import swarm from './swarm.js'
 
 const KIT = ['/assets/system.css', '/assets/ui/cards.css', '/assets/motion/motion.css', '/assets/layout/layout.css', '/assets/icons/icon.css', '/assets/diagrams/diagram.css']
 const FONT = 'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap'
@@ -85,7 +86,7 @@ export default async function mount() {
   document.getElementById('root')?.remove()
   flushSync(() => createRoot(document.body).render(<App />))
   // the cat (neko.js, index.html) only arrives once the Hello intro has gone, then chases the pointer
-  greeting(() => { window.neko ||= window.createNeko?.({ fps: 60, speed: 40 }) })
+  greeting(() => { window.neko ||= window.createNeko?.({ fps: 60, speed: 40 }); swarm() })
   const url = localStorage.getItem('bhavya_resume_url')
   if (url) document.querySelectorAll('[data-resume]').forEach((a) => a.setAttribute('href', url))
   activity()

@@ -1745,3 +1745,17 @@ html, html *:not(input, textarea, [contenteditable]) { cursor: url("data:image/s
 @keyframes bp-fade { to { opacity: 1; } }
 @media (max-width: 1023px) { .blueprint { opacity: .16; right: -12vw; width: 100vw; } }
 @media (prefers-reduced-motion: reduce) { .blueprint .ln { animation: none; stroke-dashoffset: 0; } .blueprint text { animation: none; opacity: 1; } .blueprint circle { display: none; } }
+
+/* the build crew (swarm.js): cursors with name tags drag a selection box over each block as it scrolls in */
+.sw-wait { clip-path: inset(0 100% 100% 0); }
+.swarm { position: absolute; inset: 0 auto auto 0; z-index: 900; pointer-events: none; }
+.swarm__cur { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 300ms; display: flex; align-items: flex-start; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .25)); }
+.swarm__cur.on { opacity: 1; }
+.swarm__cur span { margin: 14px 0 0 2px; padding: 3px 8px; border-radius: 999px; background: var(--ink); color: var(--win); font: 600 11px/1 var(--font-text); white-space: nowrap; }
+.swarm__box { position: absolute; box-sizing: border-box; border: 1px solid var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.swarm__box b { position: absolute; left: 50%; bottom: -22px; translate: -50% 0; padding: 2px 6px; border-radius: 3px; background: var(--ink); color: var(--win); font: 500 10px/1.2 "Geist Mono", ui-monospace, monospace; white-space: nowrap; }
+.swarm__skip { position: fixed; z-index: 901; left: 50%; bottom: 24px; translate: -50% 12px; opacity: 0; pointer-events: none; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border: 0; border-radius: 999px; background: #0a0a0a; color: #fff; font: 600 12px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; transition: opacity 250ms, translate 250ms; }
+.swarm__skip.on { opacity: 1; translate: -50% 0; pointer-events: auto; }
+.swarm__skip kbd { padding: 3px 6px; border-radius: 4px; background: rgb(255 255 255 / .15); font: inherit; }
+html[data-theme="dark"] .swarm__skip { background: #fff; color: #000; }
+html[data-theme="dark"] .swarm__skip kbd { background: rgb(0 0 0 / .1); }
