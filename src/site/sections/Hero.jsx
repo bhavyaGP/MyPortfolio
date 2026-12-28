@@ -1,9 +1,12 @@
+import { useEffect, useRef } from 'react'
+import blackhole from '../blackhole.js'
+
 export default function Hero() {
+  const hole = useRef(null)
+  useEffect(() => blackhole(hole.current), [])
   return (
     <section className="hero hero--split" id="hero" data-enter aria-labelledby="hero-h">
-        <svg className="blueprint" viewBox="0 0 760 480" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true">
-          <rect className="ln" pathLength="1" x="60" y="20" width="120" height="36" rx="4" /><text x="120" y="42" textAnchor="middle">Telegram</text><rect className="ln" pathLength="1" x="260" y="20" width="120" height="36" rx="4" /><text x="320" y="42" textAnchor="middle">WhatsApp</text><rect className="ln" pathLength="1" x="460" y="20" width="120" height="36" rx="4" /><text x="520" y="42" textAnchor="middle">Web · React</text><rect className="ln" pathLength="1" x="60" y="110" width="520" height="40" rx="4" /><text x="320" y="134" textAnchor="middle">API GATEWAY · auth · rate limit</text><rect className="ln" pathLength="1" x="60" y="210" width="140" height="50" rx="4" /><text x="130" y="239" textAnchor="middle">Auth</text><rect className="ln" pathLength="1" x="250" y="210" width="140" height="50" rx="4" /><text x="320" y="239" textAnchor="middle">Backend · Node / Flask</text><rect className="ln" pathLength="1" x="440" y="210" width="140" height="50" rx="4" strokeWidth="1.6" /><text x="510" y="239" textAnchor="middle">AI AGENTS</text><rect className="ln" pathLength="1" x="200" y="310" width="240" height="34" rx="4" /><text x="320" y="331" textAnchor="middle">Message queue</text><rect className="ln" pathLength="1" x="60" y="410" width="130" height="40" rx="4" /><text x="125" y="434" textAnchor="middle">PostgreSQL</text><rect className="ln" pathLength="1" x="255" y="410" width="130" height="40" rx="4" /><text x="320" y="434" textAnchor="middle">Vector DB</text><rect className="ln" pathLength="1" x="450" y="410" width="130" height="40" rx="4" /><text x="515" y="434" textAnchor="middle">Cache</text><rect className="ln" pathLength="1" x="630" y="210" width="110" height="50" rx="4" strokeDasharray="4 4" /><text x="685" y="239" textAnchor="middle">External APIs</text><path className="ln c" pathLength="1" d="M120 56V110" /><path className="ln c" pathLength="1" d="M320 56V110" /><path className="ln c" pathLength="1" d="M520 56V110" /><path className="ln c" pathLength="1" d="M130 150V210" /><path className="ln c" pathLength="1" d="M320 150V210" /><path className="ln c" pathLength="1" d="M510 150V210" /><path className="ln c" pathLength="1" d="M320 260V310" /><path className="ln c" pathLength="1" d="M130 260V285H240V310" /><path className="ln c" pathLength="1" d="M510 260V285H400V310" /><path className="ln c" pathLength="1" d="M320 344V410" /><path className="ln c" pathLength="1" d="M240 344V377H125V410" /><path className="ln c" pathLength="1" d="M400 344V377H515V410" /><path className="ln c" pathLength="1" d="M580 235H630" /><path className="ln c" pathLength="1" d="M390 235H440" /><circle r="2.5" fill="currentColor" stroke="none"><animateMotion dur="5s" begin="3s" repeatCount="indefinite" path="M320 56V210V310V410" /></circle><circle r="2.5" fill="currentColor" stroke="none"><animateMotion dur="4s" begin="3.5s" repeatCount="indefinite" path="M510 150V260V285H400V310" /></circle><circle r="2.5" fill="currentColor" stroke="none"><animateMotion dur="3s" begin="4s" repeatCount="indefinite" path="M390 235H440H580H630" /></circle>
-        </svg>
+        <div className="hero__fall">
         <div className="wrap"><div className="hero-text grid hero__grid">
           <div className="hero__text span-6 glass">
 
@@ -13,6 +16,8 @@ export default function Hero() {
             <p className="band"><span className="band__now">Now · </span>ValuraAI · AI engineering intern</p>
           </div>
         </div></div>
+        <canvas className="hole" ref={hole} role="img" aria-label="A black hole, its bright disk of gas bent over and under the shadow by gravity" />
+        </div>
       </section>
   )
 }

@@ -12,7 +12,7 @@ export default function Intro() {
     <section className="section intro" id="about" aria-labelledby="about-h">
       <div className="wrap">
         <h2 id="about-h" className="statement" data-fill>I build backends, retrieval pipelines and the React on top.</h2>
-        <p className="statement__sub">Chat assistants on Telegram and WhatsApp at ValuraAI, QuickLearnAI for students and teachers, and a drawn architecture for each, further down.</p>
+        <p className="statement__sub">Chat assistants on Telegram and WhatsApp at ValuraAI, QuickLearnAI for students and teachers, and a drawn architecture for each.</p>
         <ul className="ledger">
           {FACTS.map((f) => (
             <li key={f.text}>

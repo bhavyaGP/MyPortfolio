@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
-import App from './App.jsx'
+import App, { PAGES } from './App.jsx'
 import pageCss from './page.css?raw'
 import chaptersCss from './chapters.css?raw'
 import scroll from './scroll.js'
@@ -74,6 +74,12 @@ function glass() {
 
 export default async function mount() {
   const h = document.documentElement
+  const path = location.pathname.replace(/\/+$/, '') || '/', page = PAGES[path]
+  if (page) {
+    document.title = page.title
+    document.querySelector('meta[name="description"]').content = page.about
+    document.querySelector('link[rel="canonical"]').href = 'https://www.bhavyaa.dev' + path
+  }
   try { h.dataset.theme = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch { h.dataset.theme = 'light' }
   h.lang = 'en'
   Object.assign(h.dataset, { type: 'service', radius: 'soft', buttons: 'tonal', motion: '' })
@@ -84,12 +90,19 @@ export default async function mount() {
   const st = document.createElement('style'); st.textContent = ROOT + pageCss + chaptersCss; document.head.append(st)
   // ponytail: the kit wants header, main and footer straight under <body>, so React renders into body itself
   document.getElementById('root')?.remove()
-  flushSync(() => createRoot(document.body).render(<App />))
+  flushSync(() => createRoot(document.body).render(<App path={path} />))
   // the cat (neko.js, index.html) only arrives once the Hello intro has gone, then chases the pointer
-  greeting(() => { window.neko ||= window.createNeko?.({ fps: 60, speed: 40 }); swarm() })
+  const crew = () => { window.neko ||= window.createNeko?.({ fps: 60, speed: 40 }); swarm() }
+  const target = !page && location.hash.length > 1 && document.getElementById(location.hash.slice(1))
+  if (page || target) crew(); else greeting(crew)   // the intro is for the front door, not for a link to one section
+  if (target) {   // the page grows while the kit loads: hold the section in place until it settles or the reader moves
+    const hold = new ResizeObserver(() => target.scrollIntoView()), free = () => hold.disconnect()
+    hold.observe(document.body); setTimeout(free, 2500)
+    ;['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => addEventListener(e, free, { once: true, passive: true }))
+  }
   const url = localStorage.getItem('bhavya_resume_url')
   if (url) document.querySelectorAll('[data-resume]').forEach((a) => a.setAttribute('href', url))
-  activity()
+  if (!page) activity()
   videos()
   const setFlip = theme()
   glass()

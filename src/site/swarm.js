@@ -19,7 +19,7 @@ export default function swarm() {
     layer.append(c)
     return { c, busy: Promise.resolve() }
   })
-  let n = 0, off = false, live = 0
+  let n = 0, off = false, live = 0, built = 0
   els.forEach((e) => e.classList.add('sw-wait'))
   const reveal = (e) => { e.classList.remove('sw-wait'); e.style.clipPath = '' }
   const stop = () => { off = true; io.disconnect(); els.forEach(reveal); layer.remove(); skip.remove(); removeEventListener('keydown', key) }
@@ -47,6 +47,7 @@ export default function swarm() {
     box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 250, fill: 'forwards' }).finished.then(() => box.remove())
     await mv(`${x + w + 30}px ${y + h + 24}px`, 400)
     if (--live === 0) skip.classList.remove('on')
+    if (++built === els.length) setTimeout(stop, 600)   // nothing left to build: the crew leaves instead of parking on the text
   }
   const io = new IntersectionObserver((es) => es.forEach(({ isIntersecting, target }) => {
     if (!isIntersecting) return
