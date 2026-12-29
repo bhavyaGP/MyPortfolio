@@ -1,9 +1,8 @@
 // The build crew: named cursors that drag a selection box over each block as it scrolls in, like a design tool,
 // and the block is wiped in under the box. Esc or "Skip build" shows everything at once; reduced motion skips it.
-// name, light tint, main colour: fixed per agent, so each keeps its colour all session. White text on every main colour passes 4.5:1.
-const CREW = [['Wire', '#4f8bff', '#2459e6'], ['Grain', '#ff9a3d', '#c9430a'], ['Shutter', '#a97bff', '#7a35ea'], ['Fixer', '#2fd08a', '#07794c'], ['Peg', '#ff6fb1', '#d01f70']]
+const CREW = ['Wire', 'Grain', 'Shutter', 'Fixer', 'Peg']
 const TARGETS = 'main .section .statement, main .section .ledger, main .section .glass, main .section .arch, main .section h2'
-const arrow = (id) => `<svg width="20" height="22" viewBox="-1 -1 18 20"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop style="stop-color:var(--tint)"/><stop offset=".75" style="stop-color:var(--hue)"/></linearGradient></defs><path d="M1 1l13 7.5-6 1.4L5.5 16z" fill="url(#${id})" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`
+const ARROW = '<svg width="16" height="18" viewBox="0 0 16 18"><path d="M1 1l13 7.5-6 1.4L5.5 16z" style="fill:var(--ink);stroke:var(--win)" stroke-width="1.2" stroke-linejoin="round"/></svg>'
 
 export default function swarm() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -13,13 +12,11 @@ export default function swarm() {
   const layer = document.createElement('div'); layer.className = 'swarm'; layer.setAttribute('aria-hidden', 'true')
   const skip = document.createElement('button'); skip.className = 'swarm__skip'; skip.type = 'button'; skip.innerHTML = 'Skip build <kbd>Esc</kbd>'
   document.body.append(layer, skip)
-  const bots = CREW.map(([name, tint, hue]) => {
+  const bots = CREW.map((name) => {
     const c = document.createElement('div'); c.className = 'swarm__cur'
-    const paint = (el) => { el.style.setProperty('--tint', tint); el.style.setProperty('--hue', hue) }
-    paint(c)
-    c.innerHTML = arrow('cur-' + name) + `<span>${name}</span>`
+    c.innerHTML = ARROW + `<span>${name}</span>`
     layer.append(c)
-    return { c, paint, busy: Promise.resolve() }
+    return { c, busy: Promise.resolve() }
   })
   let n = 0, off = false, live = 0, built = 0
   els.forEach((e) => e.classList.add('sw-wait'))
@@ -55,7 +52,7 @@ export default function swarm() {
       await go(520, () => spot(e).at(-p, -p))
       if (off) return
       const box = document.createElement('div'), tag = document.createElement('b')
-      box.className = 'swarm__box'; box.style.borderRadius = rad; bot.paint(box); box.append(tag); layer.append(box)
+      box.className = 'swarm__box'; box.style.borderRadius = rad; box.append(tag); layer.append(box)
       const fit = (q) => {
         const o = spot(e), W = (o.w + 2 * p) * q, H = (o.h + 2 * p) * q
         Object.assign(box.style, { left: o.cx - o.w / 2 - p + 'px', top: o.cy - o.h / 2 - p + 'px', width: W + 'px', height: H + 'px', rotate: o.a + 'deg', transformOrigin: `${o.w / 2 + p}px ${o.h / 2 + p}px` })
@@ -63,9 +60,7 @@ export default function swarm() {
         e.style.clipPath = `inset(${-p}px ${o.w + p - W}px ${o.h + p - H}px ${-p}px round ${rad})`   // the wipe's edge is the box's edge
         return o.at(W - p, H - p)
       }
-      bot.c.classList.add('is-drawing')
       await frames(700, (q) => put(fit(q)))
-      bot.c.classList.remove('is-drawing')
       reveal(e)
       box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 250, fill: 'forwards' })
       await Promise.all([frames(650, () => { fit(1); reveal(e) }).then(() => box.remove()), go(400, () => { const o = spot(e); return o.at(o.w + 30, o.h + 24) })])

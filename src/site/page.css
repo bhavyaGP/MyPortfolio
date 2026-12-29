@@ -1758,16 +1758,11 @@ html.is-falling .rail a { color: #8c8c8c; }
 /* the build crew (swarm.js): cursors with name tags drag a selection box over each block as it scrolls in */
 .sw-wait { clip-path: inset(0 100% 100% 0); }
 .swarm { position: absolute; inset: 0; overflow-x: clip; z-index: 900; pointer-events: none; }
-.swarm__cur { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 300ms; display: flex; align-items: flex-start; will-change: translate; }
-/* each agent brings its own --hue and --tint (swarm.js); the white rim and soft shadow keep it clear on light and dark */
-.swarm__cur svg { flex: none; margin: -1px 0 0 -1px; transform-origin: 2px 2px; transition: scale 260ms cubic-bezier(.22, 1, .36, 1); filter: drop-shadow(0 2px 3px rgb(0 0 0 / .28)) drop-shadow(0 0 7px color-mix(in srgb, var(--hue) 55%, transparent)); }
+.swarm__cur { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 300ms; display: flex; align-items: flex-start; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .25)); }
 .swarm__cur.on { opacity: 1; }
-.swarm__cur span { margin: 15px 0 0 -2px; padding: 5px 10px 6px; border-radius: 4px 12px 12px 12px; background: linear-gradient(135deg, color-mix(in srgb, var(--tint) 12%, var(--hue)), var(--hue) 55%); color: #fff; font: 600 11.5px/1 var(--font-text); white-space: nowrap; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22), 0 4px 12px rgb(0 0 0 / .2), 0 2px 14px color-mix(in srgb, var(--hue) 38%, transparent); scale: .6; transform-origin: 0 0; transition: scale 380ms cubic-bezier(.22, 1, .36, 1) 120ms; }
-.swarm__cur.on span { scale: 1; }
-.swarm__cur.is-drawing svg { scale: .86; }   /* pressed while it drags the box */
-.swarm__cur.is-drawing span { scale: .95; transition-delay: 0ms; }
-.swarm__box { position: absolute; box-sizing: border-box; border: 1.5px solid color-mix(in srgb, var(--tint) 45%, var(--hue)); background: color-mix(in srgb, var(--hue) 9%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--hue) 20%, transparent); }
-.swarm__box b { position: absolute; left: 50%; bottom: -22px; translate: -50% 0; padding: 2px 6px; border-radius: 6px; background: var(--hue); color: #fff; font: 500 10px/1.2 "Geist Mono", ui-monospace, monospace; white-space: nowrap; }
+.swarm__cur span { margin: 14px 0 0 2px; padding: 3px 8px; border-radius: 999px; background: var(--ink); color: var(--win); font: 600 11px/1 var(--font-text); white-space: nowrap; }
+.swarm__box { position: absolute; box-sizing: border-box; border: 1px solid var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.swarm__box b { position: absolute; left: 50%; bottom: -22px; translate: -50% 0; padding: 2px 6px; border-radius: 3px; background: var(--ink); color: var(--win); font: 500 10px/1.2 "Geist Mono", ui-monospace, monospace; white-space: nowrap; }
 .swarm__skip { position: fixed; z-index: 901; left: 50%; bottom: 24px; translate: -50% 12px; opacity: 0; pointer-events: none; display: flex; align-items: center; gap: 8px; padding: 10px 16px; border: 0; border-radius: 999px; background: #0a0a0a; color: #fff; font: 600 12px/1 "Geist Mono", ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; transition: opacity 250ms, translate 250ms; }
 .swarm__skip.on { opacity: 1; translate: -50% 0; pointer-events: auto; }
 .swarm__skip kbd { padding: 3px 6px; border-radius: 4px; background: rgb(255 255 255 / .15); font: inherit; }
