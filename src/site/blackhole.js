@@ -106,7 +106,7 @@ export default function blackhole(canvas) {
   const depth = () => { const run = hero ? hero.offsetHeight - canvas.clientHeight : 0; return still || run < 40 ? 0 : Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / run)) }
   let t = 20, last = 0, opened = still ? 1 : 0, raf = 0, seen = true, scale = Math.min(devicePixelRatio, 1.25), slow = 0, fall = depth(), box = { left: 0, right: 0, top: 0, bottom: 0 }
   const draw = () => {
-    const W = canvas.clientWidth, H = canvas.clientHeight, wide = W >= 1000, go = ease(0, 0.45, fall)
+    const W = canvas.clientWidth, H = canvas.clientHeight, wide = W >= 1000, go = ease(0, 0.45, fall), end = W < 768 ? 0.7 : 1   // phones: the dark clears as soon as you are through, the next section is already rising
     const unit = (wide ? Math.min(W * 0.76, 1090) : Math.min(W * 1.16, 760)) / 18.4   // px per horizon radius while it rests beside the card
     if (card && fall < 0.002) {   // where the card rests, in canvas px
       const a = card.getBoundingClientRect(), o = canvas.getBoundingClientRect()
@@ -118,11 +118,11 @@ export default function blackhole(canvas) {
     gl.uniform2f(u.mid, canvas.width / 2 + x * (1 - go) * scale, canvas.height / 2 + y * (1 - go) * scale)
     gl.uniform1f(u.lens, H / unit / 26 * (1 - go) + 1.05 * go); gl.uniform1f(u.cam, 26 * (1.45 / 26) ** fall)
     gl.uniform4f(u.pane, (box.left - 8) * scale, (H - box.bottom - 8) * scale, (box.right + 8) * scale, (H - box.top + 8) * scale); gl.uniform1f(u.gone, ease(0, 0.3, fall))
-    gl.uniform1f(u.time, t); gl.uniform1f(u.open, 1 - (1 - opened) ** 4); gl.uniform1f(u.fade, 1 - ease(0.93, 1, fall))
+    gl.uniform1f(u.time, t); gl.uniform1f(u.open, 1 - (1 - opened) ** 4); gl.uniform1f(u.fade, 1 - ease(end - (end < 1 ? 0.15 : 0.07), end, fall))
     gl.uniform1f(u.tilt, 0.15 + look.y * 0.07 * (1 - go) + 0.16 * ease(0.1, 0.7, fall)); gl.uniform1f(u.roll, (0.2 + look.x * 0.05) * (1 - 0.6 * go))
     gl.uniform1f(u.light, document.documentElement.dataset.theme === 'dark' ? 0 : 1)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
-    document.documentElement.classList.toggle('is-falling', fall > 0.3 && fall < 0.97)
+    document.documentElement.classList.toggle('is-falling', fall > 0.3 && fall < end - 0.03)
     if (!card) return
     const k = ease(0, 0.3, fall)   // the card is drawn towards the hole and gone before the camera gets there
     card.style.translate = k ? `${x * 1.2 * k}px ${-y * 0.8 * k}px` : ''; card.style.scale = k ? 1 - 0.55 * k : ''

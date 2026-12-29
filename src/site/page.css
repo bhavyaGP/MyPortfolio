@@ -1749,10 +1749,15 @@ html.is-falling .rail a { color: #8c8c8c; }
   main > .hero.hero--split { height: 230vh; height: 230svh; }
   .hero__fall { position: sticky; top: 0; height: 100vh; height: 100svh; }
 }
+/* phones: the fall takes half a screen, and the next section rises into the dark as it ends, so no empty screen follows */
+@media (max-width: 767px) and (min-height: 641px) and (prefers-reduced-motion: no-preference) {
+  main > .hero.hero--split { height: 150vh; height: 150svh; }
+  main > .section.intro { margin-top: -42vh; margin-top: -42svh; }
+}
 
 /* the build crew (swarm.js): cursors with name tags drag a selection box over each block as it scrolls in */
 .sw-wait { clip-path: inset(0 100% 100% 0); }
-.swarm { position: absolute; inset: 0 auto auto 0; z-index: 900; pointer-events: none; }
+.swarm { position: absolute; inset: 0; overflow-x: clip; z-index: 900; pointer-events: none; }
 .swarm__cur { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 300ms; display: flex; align-items: flex-start; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .25)); }
 .swarm__cur.on { opacity: 1; }
 .swarm__cur span { margin: 14px 0 0 2px; padding: 3px 8px; border-radius: 999px; background: var(--ink); color: var(--win); font: 600 11px/1 var(--font-text); white-space: nowrap; }

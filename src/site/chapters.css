@@ -42,6 +42,11 @@ main, .footer { position: relative; z-index: 1; }
 .ledger__n sup { margin-left: .04em; font-size: .42em; vertical-align: .95em; letter-spacing: 0; color: var(--muted); }
 .ledger__t { max-width: 24ch; margin: var(--s-3) 0 0; font-size: 18px; line-height: 1.4; color: var(--muted); }
 @media (max-width: 1023px) { .ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-7); } }
+@media (max-width: 767px) {
+  main > .section.intro { padding-block: 64px 0; }
+  .ledger { margin-top: var(--s-7); row-gap: var(--s-6); }
+  .statement__sub { margin-top: var(--s-5); }
+}
 
 /* chapter headings and the huge marks come out of a blur as they arrive */
 @supports (animation-timeline: view()) {
