@@ -51,7 +51,7 @@ function fills(jobs) {
   if (still.matches) return els.forEach((el) => el.style.setProperty('--p', 1))
   jobs.push((vh) => els.forEach((el) => {
     const r = el.getBoundingClientRect()
-    el.style.setProperty('--p', clamp((vh * 0.92 - r.top) / (vh * 0.5 + r.height)).toFixed(3))
+    el.style.setProperty('--p', clamp((vh * 0.92 - r.top) / (vh * 0.3 + r.height)).toFixed(3))
   }))
 }
 

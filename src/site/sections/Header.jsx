@@ -6,7 +6,7 @@ export default function Header({ home }) {
     <header className="nav">
       <a className="skip-link" href="#top">Skip to content</a>
       <nav className="nav__pill glass" aria-label="Main">
-        <a className="nav__mark" href={home || '#top'} aria-label={home ? 'Bhavya Prajapati, home page' : 'Bhavya Prajapati, back to top'}><span className="mark" data-mark="dots" aria-hidden="true"></span></a>
+        <a className="nav__mark" href={home || '#top'} aria-label={home ? 'Bhavya Prajapati, home page' : 'Bhavya Prajapati, back to top'}><span className="mark" data-mark="b" aria-hidden="true"></span></a>
         <a className="nav__link" href={home + '#work'}>Work</a>
         <a className="nav__link" href={home + '#experience'}>Experience</a>
         <a className="nav__link" href={home + '#hackathons'}>Hackathons</a>

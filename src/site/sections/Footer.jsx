@@ -12,7 +12,7 @@ export default function Footer({ home }) {
         <div className="closing__links">
           <div className="grid">
             <div className="span-4 stack-5">
-              <a className="nav__logo" href={home || '#top'}><span className="mark" data-mark="dots" aria-hidden="true"></span>Bhavya Prajapati</a>
+              <a className="nav__logo" href={home || '#top'}><span className="mark" data-mark="b" aria-hidden="true"></span>Bhavya Prajapati</a>
               <p className="footer__lede">Software engineer from Gujarat.</p>
             </div>
             <div className="span-2 footer__col"><h3>Work</h3><ul><li><a href={home + '#work'}>Projects</a></li><li><a href={home + '#activity'}>Activity</a></li></ul></div>

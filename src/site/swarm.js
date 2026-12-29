@@ -3,12 +3,11 @@
 const CREW = ['Wire', 'Grain', 'Shutter', 'Fixer', 'Peg']
 const TARGETS = 'main .section .statement, main .section .ledger, main .section .glass, main .section .arch, main .section h2'
 const ARROW = '<svg width="16" height="18" viewBox="0 0 16 18"><path d="M1 1l13 7.5-6 1.4L5.5 16z" style="fill:var(--ink);stroke:var(--win)" stroke-width="1.2" stroke-linejoin="round"/></svg>'
-const ease = 'cubic-bezier(.65,0,.35,1)'
 
 export default function swarm() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
   // ponytail: nested matches (a h2 inside a .glass) are dropped so one block is built once
-  const els = [...document.querySelectorAll(TARGETS)].filter((e, _, all) => !all.some((o) => o !== e && o.contains(e)))
+  const els = [...document.querySelectorAll(TARGETS)].filter((e, _, all) => e.offsetWidth && !all.some((o) => o !== e && o.contains(e)))
   if (!els.length) return
   const layer = document.createElement('div'); layer.className = 'swarm'; layer.setAttribute('aria-hidden', 'true')
   const skip = document.createElement('button'); skip.className = 'swarm__skip'; skip.type = 'button'; skip.innerHTML = 'Skip build <kbd>Esc</kbd>'
@@ -25,28 +24,49 @@ export default function swarm() {
   const stop = () => { off = true; io.disconnect(); els.forEach(reveal); layer.remove(); skip.remove(); removeEventListener('keydown', key) }
   const key = (ev) => { if (ev.key === 'Escape') stop() }
   addEventListener('keydown', key); skip.addEventListener('click', stop)
+  const frames = (ms, draw) => new Promise((done) => {   // draw(0..1), eased, once a frame
+    const t0 = performance.now()
+    const tick = (t) => {
+      if (off) return done()
+      const k = Math.min(1, Math.max(0, (t - t0) / ms)); draw(k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2)
+      if (k < 1) requestAnimationFrame(tick); else done()
+    }
+    requestAnimationFrame(tick)
+  })
+  // where the block is right now: its real size, centre and tilt, read every frame so the box stays on it while things move
+  const spot = (e) => {
+    const r = e.getBoundingClientRect(), w = e.offsetWidth, h = e.offsetHeight, a = parseFloat(getComputedStyle(e).rotate) || 0
+    const cx = r.left + r.width / 2 + scrollX, cy = r.top + r.height / 2 + scrollY, c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180)
+    return { w, h, a, cx, cy, at: (x, y) => [cx + (x - w / 2) * c - (y - h / 2) * s, cy + (x - w / 2) * s + (y - h / 2) * c] }
+  }
   const build = async (bot, e) => {
     if (off) return
-    live++; skip.classList.add('on')
-    const r = e.getBoundingClientRect(), x = r.left + scrollX, y = r.top + scrollY, w = r.width, h = r.height
-    if (!bot.c.classList.contains('on')) { bot.c.style.translate = `${x + w * Math.random()}px ${scrollY + innerHeight + 20}px`; bot.c.classList.add('on') }   // first job: walk in from below the fold
-    const mv = (to, ms) => bot.c.animate([{ translate: getComputedStyle(bot.c).translate }, { translate: to }], { duration: ms, easing: ease, fill: 'forwards' }).finished.then(() => { bot.c.style.translate = to })
-    await mv(`${x}px ${y}px`, 520)
-    if (off) return
-    const own = getComputedStyle(e).borderRadius, rad = parseFloat(own) ? own : '12px', p = parseFloat(own) ? 0 : 8   // the box takes the block's own corners; square blocks get a soft 12px
-    const box = document.createElement('div'); box.className = 'swarm__box'; box.style.cssText = `left:${x - p}px;top:${y - p}px;border-radius:${rad}`
-    const tag = document.createElement('b'); box.append(tag); layer.append(box)
-    const t0 = performance.now(), D = 700
-    const tick = (t) => { const k = Math.min(1, (t - t0) / D), q = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2
-      box.style.width = (w + 2 * p) * q + 'px'; box.style.height = (h + 2 * p) * q + 'px'; tag.textContent = `${Math.round(w * q)} × ${Math.round(h * q)}`
-      e.style.clipPath = `inset(0 ${100 - q * 100}% ${100 - q * 100}% 0 round ${rad})`
-      if (k < 1 && !off) requestAnimationFrame(tick) }
-    requestAnimationFrame(tick)
-    await mv(`${x + w + p}px ${y + h + p}px`, D)
+    const seen = e.getBoundingClientRect()
+    if (seen.top >= innerHeight) return io.observe(e)   // moved back below the screen (the page was still loading): wait for it again
+    if (seen.bottom > 0) {   // already scrolled past while the cursor was busy: just show it
+      live++; skip.classList.add('on')
+      const put = ([x, y]) => { bot.x = x; bot.y = y; bot.c.style.translate = `${x}px ${y}px` }
+      const go = (ms, to) => { const { x, y } = bot; return frames(ms, (q) => { const [tx, ty] = to(); put([x + (tx - x) * q, y + (ty - y) * q]) }) }
+      if (!bot.c.classList.contains('on')) { put([seen.left + seen.width * Math.random(), scrollY + innerHeight + 20]); bot.c.classList.add('on') }   // first job: walk in from below the fold
+      const own = getComputedStyle(e).borderRadius, round = parseFloat(own) > 0, rad = round ? own : '12px', p = round ? 0 : 8   // the box takes the block's own corners; square blocks get a soft 12px
+      await go(520, () => spot(e).at(-p, -p))
+      if (off) return
+      const box = document.createElement('div'), tag = document.createElement('b')
+      box.className = 'swarm__box'; box.style.borderRadius = rad; box.append(tag); layer.append(box)
+      const fit = (q) => {
+        const o = spot(e), W = (o.w + 2 * p) * q, H = (o.h + 2 * p) * q
+        Object.assign(box.style, { left: o.cx - o.w / 2 - p + 'px', top: o.cy - o.h / 2 - p + 'px', width: W + 'px', height: H + 'px', rotate: o.a + 'deg', transformOrigin: `${o.w / 2 + p}px ${o.h / 2 + p}px` })
+        tag.textContent = `${Math.round(o.w * q)} × ${Math.round(o.h * q)}`
+        e.style.clipPath = `inset(${-p}px ${o.w + p - W}px ${o.h + p - H}px ${-p}px round ${rad})`   // the wipe's edge is the box's edge
+        return o.at(W - p, H - p)
+      }
+      await frames(700, (q) => put(fit(q)))
+      reveal(e)
+      box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 250, fill: 'forwards' })
+      await Promise.all([frames(650, () => { fit(1); reveal(e) }).then(() => box.remove()), go(400, () => { const o = spot(e); return o.at(o.w + 30, o.h + 24) })])
+      if (--live === 0) skip.classList.remove('on')
+    }
     reveal(e)
-    box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 250, fill: 'forwards' }).finished.then(() => box.remove())
-    await mv(`${x + w + 30}px ${y + h + 24}px`, 400)
-    if (--live === 0) skip.classList.remove('on')
     if (++built === els.length) setTimeout(stop, 600)   // nothing left to build: the crew leaves instead of parking on the text
   }
   const io = new IntersectionObserver((es) => es.forEach(({ isIntersecting, target }) => {

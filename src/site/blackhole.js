@@ -140,7 +140,7 @@ export default function blackhole(canvas) {
     slow = gap > 24 && gap < 200 ? slow + 1 : Math.max(0, slow - 1)
     if (slow > 24 && scale > 0.5) { scale = Math.max(0.5, scale * 0.75); slow = 0; size() }   // weak GPU: fewer pixels, same motion
     const dt = Math.min(0.05, gap / 1000), k = 1 - Math.exp(-dt * 3)
-    fall += (depth() - fall) * (1 - Math.exp(-dt * 9))
+    fall += (depth() - fall) * (1 - Math.exp(-dt * 14))
     t += dt; opened = Math.min(1, opened + dt / 2.4)
     look.x += (look.tx - look.x) * k; look.y += (look.ty - look.y) * k
     draw()
