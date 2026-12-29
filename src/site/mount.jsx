@@ -97,7 +97,9 @@ export default async function mount() {
   if (page || target) crew(); else greeting(crew)   // the intro is for the front door, not for a link to one section
   if (target) {   // the page grows while the kit loads: hold the section in place until it settles or the reader moves
     const hold = new ResizeObserver(() => target.scrollIntoView()), free = () => hold.disconnect()
-    hold.observe(document.body); setTimeout(free, 2500)
+    hold.observe(document.body)
+    const timer = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', timer); setTimeout(free, 2500) } }   // a tab opened in the background draws nothing until it is looked at
+    document.addEventListener('visibilitychange', timer); timer()
     ;['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => addEventListener(e, free, { once: true, passive: true }))
   }
   const url = localStorage.getItem('bhavya_resume_url')
